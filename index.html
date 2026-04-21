@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Enterprise BI Command Bridge | C.F.E. Federal Credit Union</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0c10;
+            --bg-secondary: #0f1318;
+            --bg-tertiary: #151a21;
+            --accent-cyan: #00d4ff;
+            --accent-blue: #3b82f6;
+            --accent-emerald: #00e5a0;
+            --accent-amber: #ffb800;
+            --text-primary: #ffffff;
+            --text-secondary: #a8b4c4;
+            --text-tertiary: #5a6a7a;
+            --glass-bg: rgba(20, 28, 38, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Background Grid & Particles */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.025;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .data-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particleFloat 15s infinite linear;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-emerald));
+            z-index: 1000;
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+
+        /* Floating Timeline */
+        .timeline-container {
+            position: fixed;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline-line {
+            width: 2px;
+            height: 250px;
+            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-blue));
+            position: relative;
+            border-radius: 1px;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px var(--accent-cyan);
+            transition: top 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .timeline-year {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-tertiary);
+            letter-spacing: 2px;
+        }
+
+        .timeline-year.active {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 80px 40px;
+            background: radial-gradient(ellipse at center, rgba(0,212,255,0.04) 0%, transparent 60%);
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            z-index: 10;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            margin-bottom: 40px;
+            backdrop-filter: blur(20px);
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .hero-title {
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-role {
+            font-size: clamp(18px, 2.5vw, 28px);
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .hero-company {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--accent-blue);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        .hero-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-tertiary);
+            letter-spacing: 2px;
+        }
+
+        .hero-description {
+            max-width: 650px;
+            margin: 40px auto 0;
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* BI Sections */
+        .bi-section {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 80px 60px;
+            overflow: hidden;
+        }
+
+        .bi-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .bi-content {
+            z-index: 10;
+        }
+
+        .bi-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: var(--text-tertiary);
+            margin-bottom: 16px;
+        }
+
+        .bi-title {
+            font-size: clamp(32px, 3.5vw, 52px);
+            font-weight: 700;
+            margin-bottom: 40px;
+            line-height: 1.2;
+        }
+
+        .responsibility-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(24px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .responsibility-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--card-accent, var(--accent-cyan));
+            opacity: 0.6;
+        }
+
+        .responsibility-card:hover {
+            transform: translateX(8px);
+            border-color: var(--card-accent, var(--accent-cyan));
+            box-shadow: 0 0 30px rgba(0,212,255,0.08);
+        }
+
+        .responsibility-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* Visual Container */
+        .visual-container {
+            position: relative;
+            height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Glass Panel Base */
+        .glass-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(28px) saturate(140%);
+            box-shadow: 
+                0 0 0 1px rgba(255,255,255,0.03),
+                0 40px 80px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.03);
+        }
+
+        /* Transition Panels */
+        .transition-panel {
+            min-height: 50vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.3) 0%, transparent 70%);
+        }
+
+        .transition-arrow {
+            font-size: 40px;
+            color: var(--text-tertiary);
+            margin: 16px 0;
+            opacity: 0.4;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        .transition-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        /* Section 1: Dashboard Mockup */
+        .dashboard-mockup {
+            width: 100%;
+            max-width: 480px;
+            padding: 24px;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .dashboard-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .dashboard-tools {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tool-badge {
+            padding: 4px 10px;
+            background: rgba(0,212,255,0.1);
+            border: 1px solid rgba(0,212,255,0.2);
+            border-radius: 4px;
+            font-size: 9px;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+        }
+
+        .kpi-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            flex: 1;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .kpi-label {
+            font-size: 9px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            height: 160px;
+            position: relative;
+        }
+
+        .chart-title {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .chart-line {
+            position: absolute;
+            bottom: 40px;
+            left: 20px;
+            right: 20px;
+            height: 80px;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-path {
+            fill: none;
+            stroke: var(--accent-cyan);
+            stroke-width: 2;
+            stroke-dasharray: 500;
+            stroke-dashoffset: 500;
+        }
+
+        .chart-area {
+            fill: url(#chartGradient);
+            opacity: 0.3;
+        }
+
+        /* Section 2: Network Diagram */
+        .network-diagram {
+            width: 100%;
+            max-width: 500px;
+            height: 450px;
+            position: relative;
+        }
+
+        .network-node {
+            position: absolute;
+            padding: 12px 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0;
+        }
+
+        .network-node.active {
+            border-color: var(--accent-emerald);
+            color: var(--accent-emerald);
+            box-shadow: 0 0 20px rgba(0,229,160,0.2);
+        }
+
+        .network-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent-emerald), transparent);
+            transform-origin: left center;
+            opacity: 0;
+        }
+
+        .bi-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,229,160,0.15), transparent);
+            border: 2px solid var(--accent-emerald);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+        }
+
+        .bi-core-text {
+            font-size: 10px;
+            color: var(--accent-emerald);
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        /* Section 3: Data Warehouse */
+        .warehouse-visual {
+            width: 100%;
+            max-width: 500px;
+            height: 450px;
+            position: relative;
+        }
+
+        .warehouse-cube {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            perspective: 400px;
+        }
+
+        .cube-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 12s linear infinite;
+        }
+
+        @keyframes rotateCube {
+            0% { transform: rotateX(-15deg) rotateY(0deg); }
+            100% { transform: rotateX(-15deg) rotateY(360deg); }
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--accent-blue);
+            letter-spacing: 2px;
+        }
+
+        .cube-face:nth-child(1) { transform: rotateY(0deg) translateZ(75px); }
+        .cube-face:nth-child(2) { transform: rotateY(90deg) translateZ(75px); }
+        .cube-face:nth-child(3) { transform: rotateY(180deg) translateZ(75px); }
+        .cube-face:nth-child(4) { transform: rotateY(-90deg) translateZ(75px); }
+        .cube-face:nth-child(5) { transform: rotateX(90deg) translateZ(75px); }
+        .cube-face:nth-child(6) { transform: rotateX(-90deg) translateZ(75px); }
+
+        .etl-pipeline {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .etl-stage {
+            padding: 10px 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .etl-arrow {
+            color: var(--accent-blue);
+            font-size: 16px;
+            animation: flowPulse 1.5s infinite;
+        }
+
+        @keyframes flowPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .validation-shield {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(0,229,160,0.1);
+            border: 2px solid var(--accent-emerald);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            opacity: 0;
+        }
+
+        /* Section 4: Reporting Lifecycle */
+        .lifecycle-visual {
+            width: 100%;
+            max-width: 500px;
+            height: 450px;
+            position: relative;
+        }
+
+        .lifecycle-timeline {
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-amber), rgba(255,184,0,0.2));
+            transform: translateY(-50%);
+        }
+
+        .lifecycle-node {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+        }
+
+        .lifecycle-node.active {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 20px rgba(255,184,0,0.2);
+        }
+
+        .lifecycle-icon {
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .lifecycle-label {
+            position: absolute;
+            bottom: -20px;
+            font-size: 8px;
+            color: var(--text-tertiary);
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .improvement-loop {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 60px;
+        }
+
+        .loop-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .loop-path {
+            fill: none;
+            stroke: var(--accent-amber);
+            stroke-width: 2;
+            stroke-dasharray: 200;
+            stroke-dashoffset: 200;
+        }
+
+        /* Section 5: Data Mining */
+        .mining-visual {
+            width: 100%;
+            max-width: 500px;
+            height: 450px;
+            position: relative;
+        }
+
+        .cluster-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 280px;
+        }
+
+        .cluster-point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .trend-graph {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            height: 100px;
+        }
+
+        .trend-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .trend-line {
+            fill: none;
+            stroke: var(--accent-cyan);
+            stroke-width: 2;
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+        }
+
+        .validation-badge {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            padding: 10px 16px;
+            background: rgba(0,229,160,0.1);
+            border: 1px solid var(--accent-emerald);
+            border-radius: 20px;
+            font-size: 10px;
+            color: var(--accent-emerald);
+            letter-spacing: 1px;
+            opacity: 0;
+        }
+
+        /* Footer */
+        .footer {
+            min-height: 50vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 40px;
+            background: radial-gradient(ellipse at center, rgba(0,212,255,0.03) 0%, transparent 70%);
+            text-align: center;
+        }
+
+        .footer-tagline {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-subtitle {
+            font-size: 15px;
+            color: var(--text-secondary);
+            max-width: 550px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .timeline-container {
+                display: none;
+            }
+
+            .bi-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .bi-section {
+                padding: 60px 24px;
+            }
+
+            .visual-container {
+                height: 400px;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 24px;
+            }
+
+            .kpi-row {
+                flex-direction: column;
+            }
+
+            .network-diagram {
+                transform: scale(0.8);
+            }
+        }
+
+        /* Scroll Reveal */
+        .reveal-up { opacity: 0; transform: translateY(30px); }
+        .reveal-left { opacity: 0; transform: translateX(-30px); }
+        .reveal-right { opacity: 0; transform: translateX(30px); }
+        .reveal-scale { opacity: 0; transform: scale(0.9); }
+    </style>
+</head>
+<body>
+    <!-- Background Grid & Particles -->
+    <div class="bg-grid"></div>
+    <div class="data-particles" id="particles"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Floating Timeline -->
+    <div class="timeline-container">
+        <div class="timeline-year" id="year2012">2012</div>
+        <div class="timeline-line">
+            <div class="timeline-marker" id="timelineMarker"></div>
+        </div>
+        <div class="timeline-year active" id="year2015">2015</div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <div class="hero-badge reveal-scale">Enterprise BI Architecture</div>
+            <h1 class="hero-title reveal-up">The BI Command Bridge</h1>
+            <p class="hero-role reveal-up">Lead MSR / Loan Officer / Lending Analyst III</p>
+            <p class="hero-company reveal-up">C.F.E. Federal Credit Union — Longwood, FL</p>
+            <p class="hero-meta reveal-up">10/12/2012 – 10/12/2015</p>
+            <p class="hero-description reveal-up">
+                Architecting enterprise reporting infrastructure that transforms raw data into executive decision-making power. 
+                From dashboard design to data warehouse governance — building the foundations of business intelligence.
+            </p>
+        </div>
+    </section>
+
+    <!-- Section 1: Dashboard Architecture & Strategic Reporting -->
+    <section class="bi-section" id="section1" style="background: radial-gradient(ellipse at 80% 50%, rgba(0,212,255,0.06) 0%, transparent 50%);">
+        <div class="bi-container">
+            <div class="bi-content">
+                <div class="bi-number reveal-left" style="color: var(--accent-cyan);">STAGE 01 / DASHBOARD ARCHITECTURE</div>
+                <h2 class="bi-title reveal-left" style="color: var(--accent-cyan);">Strategic Reporting<br>& Visualization Systems</h2>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-cyan);">
+                    <p class="responsibility-text">Design and develop business intelligence dashboards, analytical reports and data visualizations using Tableau, Power BI, R and other reporting tools.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-cyan);">
+                    <p class="responsibility-text">Focus on designing, developing and delivering critical reports, dashboards and analytic solutions for core business groups in support of Lending and strategic decision making.</p>
+                </div>
+            </div>
+            
+            <div class="visual-container">
+                <div class="glass-panel dashboard-mockup reveal-right" id="dashboardMockup">
+                    <div class="dashboard-header">
+                        <span class="dashboard-title">Lending Performance Dashboard</span>
+                        <div class="dashboard-tools">
+                            <span class="tool-badge">TABLEAU</span>
+                            <span class="tool-badge">POWER BI</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-row">
+                        <div class="kpi-card" id="kpi1">
+                            <div class="kpi-label">Loan Volume</div>
+                            <div class="kpi-value" id="kpiValue1">$0M</div>
+                        </div>
+                        <div class="kpi-card" id="kpi2">
+                            <div class="kpi-label">Approval Rate</div>
+                            <div class="kpi-value" id="kpiValue2">0%</div>
+                        </div>
+                        <div class="kpi-card" id="kpi3">
+                            <div class="kpi-label">Portfolio Growth</div>
+                            <div class="kpi-value" id="kpiValue3">0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-title">Monthly Lending Performance</div>
+                        <div class="chart-line">
+                            <svg class="chart-svg" viewBox="0 0 400 80" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:0.5" />
+                                        <stop offset="100%" style="stop-color:#00d4ff;stop-opacity:0" />
+                                    </linearGradient>
+                                </defs>
+                                <path class="chart-area" d="M 0 80 L 0 50 Q 50 40, 100 45 T 200 30 T 300 35 T 400 20 L 400 80 Z" />
+                                <path class="chart-path" d="M 0 50 Q 50 40, 100 45 T 200 30 T 300 35 T 400 20" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition 1 → 2 -->
+    <section class="transition-panel" id="transition1">
+        <div class="transition-label reveal-up">Raw Data</div>
+        <div class="transition-arrow reveal-scale">↓</div>
+        <div class="transition-label reveal-up">Validated Warehouse</div>
+    </section>
+
+    <!-- Section 2: Cross-Department Collaboration Engine -->
+    <section class="bi-section" id="section2" style="background: radial-gradient(ellipse at 20% 50%, rgba(0,229,160,0.06) 0%, transparent 50%);">
+        <div class="bi-container">
+            <div class="bi-content">
+                <div class="bi-number reveal-left" style="color: var(--accent-emerald);">STAGE 02 / COLLABORATION ENGINE</div>
+                <h2 class="bi-title reveal-left" style="color: var(--accent-emerald);">Cross-Functional<br>Analytics Partnership</h2>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-emerald);">
+                    <p class="responsibility-text">Team up with diverse stakeholders across Finance, Marketing, Operations, Sales, and IT teams to determine reporting requirements and translate them into reporting tools.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-emerald);">
+                    <p class="responsibility-text">Collaborate with Dept. heads to identify and scope business opportunity, understand, document and analyse business requirements, identify effective reporting techniques, best data sources, risks and constraints, and desired reporting formats.</p>
+                </div>
+            </div>
+            
+            <div class="visual-container">
+                <div class="network-diagram reveal-scale" id="networkDiagram">
+                    <!-- Nodes will be positioned by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition 2 → 3 -->
+    <section class="transition-panel" id="transition2">
+        <div class="transition-label reveal-up">Validated Warehouse</div>
+        <div class="transition-arrow reveal-scale">↓</div>
+        <div class="transition-label reveal-up">Business Intelligence</div>
+    </section>
+
+    <!-- Section 3: Data Warehouse & Governance Backbone -->
+    <section class="bi-section" id="section3" style="background: radial-gradient(ellipse at center, rgba(59,130,246,0.08) 0%, transparent 50%);">
+        <div class="bi-container">
+            <div class="bi-content">
+                <div class="bi-number reveal-left" style="color: var(--accent-blue);">STAGE 03 / DATA GOVERNANCE</div>
+                <h2 class="bi-title reveal-left" style="color: var(--accent-blue);">Data Warehouse<br>& Quality Backbone</h2>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-blue);">
+                    <p class="responsibility-text">Responsible for collaborating with IT on ongoing operations and standardization of Enterprise Data Warehouse and operational data store.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-blue);">
+                    <p class="responsibility-text">IT team assures flow of valid data from warehouse to reporting tools and ensures accuracy and quality to BI reports.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-blue);">
+                    <p class="responsibility-text">Responsible for maintaining strong understanding of business workflow, processes, and events and how captured in transactional systems.</p>
+                </div>
+            </div>
+            
+            <div class="visual-container">
+                <div class="warehouse-visual reveal-scale">
+                    <div class="warehouse-cube">
+                        <div class="cube-3d">
+                            <div class="cube-face">EDW</div>
+                            <div class="cube-face"></div>
+                            <div class="cube-face"></div>
+                            <div class="cube-face"></div>
+                            <div class="cube-face"></div>
+                            <div class="cube-face"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="etl-pipeline reveal-up">
+                        <div class="etl-stage">EXTRACT</div>
+                        <span class="etl-arrow">→</span>
+                        <div class="etl-stage">TRANSFORM</div>
+                        <span class="etl-arrow">→</span>
+                        <div class="etl-stage">LOAD</div>
+                    </div>
+                    
+                    <div class="validation-shield reveal-scale" id="validationShield">✓</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition 3 → 4 -->
+    <section class="transition-panel" id="transition3">
+        <div class="transition-label reveal-up">Business Intelligence</div>
+        <div class="transition-arrow reveal-scale">↓</div>
+        <div class="transition-label reveal-up">Executive Decision</div>
+    </section>
+
+    <!-- Section 4: Enterprise Reporting Lifecycle -->
+    <section class="bi-section" id="section4" style="background: radial-gradient(ellipse at 70% 50%, rgba(255,184,0,0.06) 0%, transparent 50%);">
+        <div class="bi-container">
+            <div class="bi-content">
+                <div class="bi-number reveal-left" style="color: var(--accent-amber);">STAGE 04 / REPORTING LIFECYCLE</div>
+                <h2 class="bi-title reveal-left" style="color: var(--accent-amber);">Enterprise Reporting<br>& Continuous Evolution</h2>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-amber);">
+                    <p class="responsibility-text">Create, develop, and maintain key organization reports from multiple data sources and present meaningful actionable metrics from Inception to Completion.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-amber);">
+                    <p class="responsibility-text">Contribute to design, development, and maintenance of ongoing metrics, reports, analyses, dashboards.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-amber);">
+                    <p class="responsibility-text">Develop, maintain and manage reporting, analytics, dashboards, report definitions, data extracts, etc., along with designing, coding, testing and documenting BI solutions.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-amber);">
+                    <p class="responsibility-text">On an ongoing basis maintain, enhance and proactively design reports based on Leadership needs and changing environment.</p>
+                </div>
+            </div>
+            
+            <div class="visual-container">
+                <div class="lifecycle-visual reveal-scale" id="lifecycleVisual">
+                    <div class="lifecycle-timeline"></div>
+                    <!-- Lifecycle nodes will be added by JS -->
+                    
+                    <div class="improvement-loop">
+                        <svg class="loop-svg" viewBox="0 0 120 60">
+                            <path class="loop-path" d="M 10 30 Q 30 10, 60 30 Q 90 50, 110 30" marker-end="url(#arrowhead)" />
+                            <defs>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                    <polygon points="0 0, 10 3.5, 0 7" fill="#ffb800" />
+                                </marker>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transition 4 → 5 -->
+    <section class="transition-panel" id="transition4">
+        <div class="transition-label reveal-up">Executive Decision</div>
+        <div class="transition-arrow reveal-scale">↓</div>
+        <div class="transition-label reveal-up">Continuous Insight</div>
+    </section>
+
+    <!-- Section 5: Data Mining & Analytical Support -->
+    <section class="bi-section" id="section5" style="background: radial-gradient(ellipse at center, rgba(0,212,255,0.04) 0%, transparent 50%), radial-gradient(ellipse at 80% 50%, rgba(0,229,160,0.04) 0%, transparent 50%);">
+        <div class="bi-container">
+            <div class="bi-content">
+                <div class="bi-number reveal-left" style="color: var(--accent-cyan);">STAGE 05 / DATA MINING</div>
+                <h2 class="bi-title reveal-left" style="color: var(--accent-cyan);">Analytical Discovery<br>& Insight Validation</h2>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-cyan);">
+                    <p class="responsibility-text">Provide ongoing help in evaluating, implementing and supporting team members with data mining and researching ideas.</p>
+                </div>
+                
+                <div class="responsibility-card reveal-up" style="--card-accent: var(--accent-emerald);">
+                    <p class="responsibility-text">Continuously identify data, information trends and validate results of reports and dashboards.</p>
+                </div>
+            </div>
+            
+            <div class="visual-container">
+                <div class="mining-visual reveal-scale">
+                    <div class="cluster-container" id="clusterContainer">
+                        <!-- Cluster points will be added by JS -->
+                    </div>
+                    
+                    <div class="trend-graph">
+                        <svg class="trend-svg" viewBox="0 0 400 80" preserveAspectRatio="none">
+                            <path class="trend-line" d="M 0 60 Q 50 55, 100 45 T 200 35 T 300 25 T 400 15" />
+                        </svg>
+                    </div>
+                    
+                    <div class="validation-badge reveal-scale" id="validationBadge">✓ VALIDATED</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <h2 class="footer-tagline reveal-up">I built the reporting foundations<br>that power enterprise decisions.</h2>
+        <p class="footer-subtitle reveal-up">C.F.E. Federal Credit Union · Lead MSR / Loan Officer / Lending Analyst III · 2012 - 2015</p>
+    </footer>
+
+    <script>
+        // Register GSAP plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Create background particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 20; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Progress Bar
+        gsap.to('#progressBar', {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: 'body',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.3
+            }
+        });
+
+        // Timeline Marker Animation
+        gsap.to('#timelineMarker', {
+            top: '100%',
+            ease: 'none',
+            scrollTrigger: {
+                trigger: 'body',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.3
+            }
+        });
+
+        // Hero Animations
+        gsap.timeline({ delay: 0.3 })
+            .to('.hero-badge', { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out' })
+            .to('.hero-title', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=0.4')
+            .to('.hero-role', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.6')
+            .to('.hero-company', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.6')
+            .to('.hero-meta', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.5')
+            .to('.hero-description', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.4');
+
+        // Section 1: Dashboard KPI Animations
+        ScrollTrigger.create({
+            trigger: '#section1',
+            start: 'top 60%',
+            onEnter: () => {
+                // Animate KPI values
+                gsap.to('#kpiValue1', { 
+                    innerHTML: '$624M', 
+                    duration: 2, 
+                    snap: { innerHTML: 1 },
+                    ease: 'power2.out'
+                });
+                gsap.to('#kpiValue2', { 
+                    innerHTML: '73%', 
+                    duration: 1.8, 
+                    delay: 0.2,
+                    snap: { innerHTML: 1 },
+                    ease: 'power2.out'
+                });
+                gsap.to('#kpiValue3', { 
+                    innerHTML: '18%', 
+                    duration: 2, 
+                    delay: 0.4,
+                    snap: { innerHTML: 1 },
+                    ease: 'power2.out'
+                });
+
+                // Animate chart line
+                gsap.to('.chart-path', {
+                    strokeDashoffset: 0,
+                    duration: 2.5,
+                    delay: 0.5,
+                    ease: 'power2.out'
+                });
+
+                // 3D tilt effect on dashboard
+                gsap.to('#dashboardMockup', {
+                    rotateY: 5,
+                    rotateX: -3,
+                    duration: 1,
+                    delay: 0.3,
+                    ease: 'power2.out'
+                });
+            },
+            once: true
+        });
+
+        // Section 2: Network Diagram Animation
+        ScrollTrigger.create({
+            trigger: '#section2',
+            start: 'top 60%',
+            onEnter: () => {
+                const networkDiagram = document.getElementById('networkDiagram');
+                
+                const nodes = [
+                    { id: 'finance', label: 'Finance', x: 50, y: 30 },
+                    { id: 'marketing', label: 'Marketing', x: 350, y: 50 },
+                    { id: 'operations', label: 'Operations', x: 380, y: 200 },
+                    { id: 'sales', label: 'Sales', x: 200, y: 350 },
+                    { id: 'it', label: 'IT', x: 30, y: 220 }
+                ];
+
+                // Create nodes
+                nodes.forEach((node, i) => {
+                    const nodeEl = document.createElement('div');
+                    nodeEl.className = 'network-node';
+                    nodeEl.id = node.id;
+                    nodeEl.textContent = node.label;
+                    nodeEl.style.left = node.x + 'px';
+                    nodeEl.style.top = node.y + 'px';
+                    networkDiagram.appendChild(nodeEl);
+
+                    gsap.to(nodeEl, {
+                        opacity: 1,
+                        duration: 0.5,
+                        delay: i * 0.15,
+                        ease: 'power2.out',
+                        onComplete: () => {
+                            nodeEl.classList.add('active');
+                        }
+                    });
+                });
+
+                // Create lines to center
+                const centerX = 225;
+                const centerY = 200;
+
+                nodes.forEach((node, i) => {
+                    const line = document.createElement('div');
+                    line.className = 'network-line';
+                    const length = Math.sqrt(Math.pow(centerX - (node.x + 40), 2) + Math.pow(centerY - (node.y + 15), 2));
+                    const angle = Math.atan2(centerY - (node.y + 15), centerX - (node.x + 40)) * 180 / Math.PI;
+                    
+                    line.style.width = length + 'px';
+                    line.style.left = (node.x + 40) + 'px';
+                    line.style.top = (node.y + 15) + 'px';
+                    line.style.transform = `rotate(${angle}deg)`;
+                    networkDiagram.appendChild(line);
+
+                    gsap.to(line, {
+                        opacity: 1,
+                        duration: 0.4,
+                        delay: 0.8 + i * 0.1
+                    });
+                });
+
+                // Create BI Core
+                const biCore = document.createElement('div');
+                biCore.className = 'bi-core';
+                biCore.innerHTML = '<span class="bi-core-text">BI<br>SOLUTION<br>CORE</span>';
+                networkDiagram.appendChild(biCore);
+
+                gsap.to(biCore, {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.8,
+                    delay: 1.5,
+                    ease: 'back.out(1.7)'
+                });
+            },
+            once: true
+        });
+
+        // Section 3: Validation Shield Animation
+        ScrollTrigger.create({
+            trigger: '#section3',
+            start: 'top 60%',
+            onEnter: () => {
+                gsap.to('#validationShield', {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.8,
+                    delay: 1,
+                    ease: 'back.out(1.7)'
+                });
+
+                // Pulse animation for shield
+                gsap.to('#validationShield', {
+                    boxShadow: '0 0 30px rgba(0,229,160,0.5)',
+                    duration: 1,
+                    delay: 1.5,
+                    yoyo: true,
+                    repeat: -1
+                });
+            },
+            once: true
+        });
+
+        // Section 4: Lifecycle Timeline Animation
+        ScrollTrigger.create({
+            trigger: '#section4',
+            start: 'top 60%',
+            onEnter: () => {
+                const lifecycleVisual = document.getElementById('lifecycleVisual');
+                
+                const stages = [
+                    { icon: '💡', label: 'Inception', x: 50 },
+                    { icon: '⚙️', label: 'Development', x: 130 },
+                    { icon: '🧪', label: 'Testing', x: 210 },
+                    { icon: '🚀', label: 'Deployment', x: 290 },
+                    { icon: '✨', label: 'Enhancement', x: 370 }
+                ];
+
+                stages.forEach((stage, i) => {
+                    const node = document.createElement('div');
+                    node.className = 'lifecycle-node';
+                    node.innerHTML = `
+                        <span class="lifecycle-icon">${stage.icon}</span>
+                        <span class="lifecycle-label">${stage.label}</span>
+                    `;
+                    node.style.left = stage.x + 'px';
+                    lifecycleVisual.appendChild(node);
+
+                    gsap.to(node, {
+                        opacity: 1,
+                        duration: 0.5,
+                        delay: i * 0.2,
+                        ease: 'power2.out',
+                        onComplete: () => {
+                            node.classList.add('active');
+                        }
+                    });
+                });
+
+                // Animate improvement loop
+                gsap.to('.loop-path', {
+                    strokeDashoffset: 0,
+                    duration: 2,
+                    delay: 1.5,
+                    ease: 'power2.out'
+                });
+            },
+            once: true
+        });
+
+        // Section 5: Data Mining Animation
+        ScrollTrigger.create({
+            trigger: '#section5',
+            start: 'top 60%',
+            onEnter: () => {
+                const clusterContainer = document.getElementById('clusterContainer');
+                const colors = ['#00d4ff', '#00e5a0', '#ffb800'];
+                
+                // Create cluster points
+                for (let i = 0; i < 40; i++) {
+                    const point = document.createElement('div');
+                    point.className = 'cluster-point';
+                    const cluster = Math.floor(Math.random() * 3);
+                    point.style.background = colors[cluster];
+                    
+                    // Position in clusters
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 30 + Math.random() * 80;
+                    const centerX = 140 + (cluster - 1) * 60;
+                    const centerY = 140;
+                    
+                    point.style.left = (centerX + Math.cos(angle) * radius) + 'px';
+                    point.style.top = (centerY + Math.sin(angle) * radius) + 'px';
+                    
+                    clusterContainer.appendChild(point);
+
+                    gsap.to(point, {
+                        opacity: 0.7,
+                        scale: 1,
+                        duration: 0.3,
+                        delay: 0.5 + i * 0.02,
+                        ease: 'power2.out'
+                    });
+                }
+
+                // Animate trend line
+                gsap.to('.trend-line', {
+                    strokeDashoffset: 0,
+                    duration: 2.5,
+                    delay: 1,
+                    ease: 'power2.out'
+                });
+
+                // Show validation badge
+                gsap.to('#validationBadge', {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.6,
+                    delay: 2,
+                    ease: 'power2.out'
+                });
+            },
+            once: true
+        });
+
+        // Reveal animations for all sections
+        const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .reveal-scale');
+        
+        revealElements.forEach(el => {
+            gsap.set(el, { opacity: 0 });
+            
+            let fromVars = { opacity: 0 };
+            if (el.classList.contains('reveal-up')) fromVars.y = 30;
+            if (el.classList.contains('reveal-left')) fromVars.x = -30;
+            if (el.classList.contains('reveal-right')) fromVars.x = 30;
+            if (el.classList.contains('reveal-scale')) fromVars.scale = 0.9;
+
+            gsap.to(el, {
+                ...fromVars,
+                opacity: 1,
+                duration: 0.8,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 85%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+
+        // Transition panel animations
+        document.querySelectorAll('.transition-panel').forEach(panel => {
+            gsap.from(panel.querySelectorAll('.reveal-up, .reveal-scale'), {
+                y: 20,
+                opacity: 0,
+                duration: 0.6,
+                stagger: 0.1,
+                scrollTrigger: {
+                    trigger: panel,
+                    start: 'top 80%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+
+        // Footer animation
+        gsap.from('.footer-tagline, .footer-subtitle', {
+            y: 30,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            scrollTrigger: {
+                trigger: '#footer',
+                start: 'top 80%',
+                toggleActions: 'play none none none'
+            }
+        });
+    </script>
+</body>
+</html>
